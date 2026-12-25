@@ -1,0 +1,420 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #111315;
+  --color-graphite: #24272B;
+  --color-paper: #F1EEE4;
+  --color-police-yellow: #F5D52A;
+  --color-signal-red: #C94040;
+  --color-muted-green: #A4B0A0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Editorial clipped frames */
+.clip-editorial-portrait {
+  clip-path: polygon(0 0, 88% 0, 100% 10%, 100% 100%, 0 100%);
+}
+
+.clip-gallery-arch {
+  clip-path: inset(0 round 999px 999px 20px 20px);
+}
+
+.clip-gallery-cut {
+  clip-path: polygon(0 0, 100% 0, 100% 89%, 89% 100%, 0 100%);
+}
+
+/* Bespoke archival frame geometries for EV-07, EV-08, EV-09 */
+.clip-dossier-ev07 {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 26px) 0,
+    100% 26px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.clip-broadcast-ev08 {
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+}
+
+.clip-portrait-archive-ev09 {
+  clip-path: polygon(
+    22px 0,
+    100% 0,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    0 100%,
+    0 22px
+  );
+}
+
+@keyframes signalIndicatorPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes signalLineSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(240%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.animate-signal-pulse {
+  animation: signalIndicatorPulse 2.2s ease-in-out infinite;
+}
+
+.animate-signal-line {
+  animation: signalLineSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Subtle forensic coordinate grid reserved ONLY for selected dark accent strips */
+.bg-forensic-grid-dark {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, rgba(241, 238, 228, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 238, 228, 0.04) 1px, transparent 1px);
+}
+
+/* Police Line Caution Tape Pattern & GPU-Only Keyframes */
+.police-tape-stripes {
+  background-color: #F5D52A;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #F5D52A 0px,
+    #F5D52A 18px,
+    #111315 18px,
+    #111315 36px
+  );
+}
+
+@keyframes policeMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes policeMarqueeReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes policeFabricSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--tape-angle, -1.2deg));
+  }
+  50% {
+    transform: translate3d(0, 2px, 0) rotate(calc(var(--tape-angle, -1.2deg) + 0.35deg));
+  }
+}
+
+.animate-police-marquee {
+  animation: policeMarquee 26s linear infinite;
+}
+
+.animate-police-marquee-slow {
+  animation: policeMarquee 38s linear infinite;
+}
+
+.animate-police-marquee-reverse {
+  animation: policeMarqueeReverse 30s linear infinite;
+}
+
+.animate-police-sway {
+  animation: policeFabricSway 6.5s ease-in-out infinite;
+}
+
+/* Scanner beam sweep animation */
+@keyframes scannerSweep {
+  0% {
+    transform: translate3d(0, -15%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 115%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-scanner-beam {
+  animation: scannerSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth fade reveal when switching project evidence views */
+@keyframes evidenceViewFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-evidence-fade {
+  animation: evidenceViewFade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Kinetic toolkit ticker */
+@keyframes tickerScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ticker {
+  animation: tickerScroll 30s linear infinite;
+}
+
+.ticker-pause:hover .animate-ticker {
+  animation-play-state: paused;
+}
+
+@keyframes cursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-cursor-blink {
+  animation: cursorBlink 1.05s steps(1, end) infinite;
+}
+
+/* Leaflet Field Investigation Map & Evidence Marker Pulse */
+@keyframes mapMarkerPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes mapPathDash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.journey-marker-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+}
+
+.journey-marker-ring {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  border: 2px solid var(--marker-color, #F5D52A);
+  opacity: 0.65;
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.journey-marker-shell.is-approximate .journey-marker-ring {
+  border-style: dashed;
+  box-shadow: 0 0 12px var(--marker-color, #FF9E64);
+}
+
+.journey-marker-shell:hover .journey-marker-ring,
+.journey-marker-shell.is-active .journey-marker-ring {
+  animation: mapMarkerPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.journey-marker-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background-color: #111315;
+  border: 2.5px solid var(--marker-color, #F5D52A);
+  color: #F1EEE4;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.journey-marker-shell:hover .journey-marker-core,
+.journey-marker-shell.is-active .journey-marker-core {
+  transform: scale(1.15);
+  background-color: var(--marker-color, #F5D52A);
+  color: #111315;
+}
+
+.journey-animated-path {
+  animation: mapPathDash 2.6s linear infinite;
+}
+
+.leaflet-container {
+  background: #111315 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(94%) saturate(65%);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #1B1E22 !important;
+  color: #F1EEE4 !important;
+  border: 1px solid rgba(245, 213, 42, 0.28) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+}
+
+.leaflet-popup-tip {
+  background: #1B1E22 !important;
+}
+
+.leaflet-popup-close-button {
+  color: #A4B0A0 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(17, 19, 21, 0.86) !important;
+  color: #A4B0A0 !important;
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #F5D52A !important;
+}
+
+/* Editorial underline hover */
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Simplify police tape motion on mobile for smooth battery/GPU performance */
+@media (max-width: 767px) {
+  .animate-police-sway {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-ticker,
+  .animate-cursor-blink,
+  .animate-police-marquee,
+  .animate-police-marquee-slow,
+  .animate-police-marquee-reverse,
+  .animate-police-sway,
+  .animate-scanner-beam,
+  .animate-evidence-fade,
+  .animate-signal-pulse,
+  .animate-signal-line,
+  .journey-marker-ring,
+  .journey-animated-path {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
