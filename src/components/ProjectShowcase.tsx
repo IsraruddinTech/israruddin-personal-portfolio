@@ -1,6 +1,12 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, FolderOpen, Github } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  FolderOpen,
+} from 'lucide-react';
 import { useState } from 'react';
 import { portfolioData, type ShowcaseProject } from '../data/portfolio';
+import { getVerifiedProjectLinks } from '../utils/projectCaseStudy';
 import { AssetSlotImage } from './AssetSlotImage';
 import { DigitalStamp } from './motion/DigitalStamp';
 import { EvidenceReveal } from './motion/EvidenceReveal';
@@ -9,6 +15,10 @@ import { PoliceLine } from './motion/PoliceLine';
 import { ScannerReveal } from './motion/ScannerReveal';
 import { StaggeredHeading } from './motion/StaggeredHeading';
 import { ProjectDetailModal } from './ProjectDetailModal';
+import {
+  DeploymentStatusIndicator,
+  ProjectLinkButtons,
+} from './ProjectLinkButtons';
 
 interface ProjectChapterProps {
   project: ShowcaseProject;
@@ -19,6 +29,7 @@ interface ProjectChapterProps {
 function ProjectChapter({ project, reversed, onOpenDetail }: ProjectChapterProps) {
   const [activeShotIdx, setActiveShotIdx] = useState(0);
   const currentShot = project.screenshots[activeShotIdx] ?? project.screenshots[0];
+  const verifiedLinks = getVerifiedProjectLinks(project);
 
   return (
     <EvidenceReveal>
@@ -57,7 +68,7 @@ function ProjectChapter({ project, reversed, onOpenDetail }: ProjectChapterProps
               tilted={false}
               size="sm"
             />
-            {project.sourceUrl && (
+            {verifiedLinks.github && (
               <DigitalStamp
                 label="SOURCE VERIFIED"
                 tone="red"
@@ -255,6 +266,29 @@ function ProjectChapter({ project, reversed, onOpenDetail }: ProjectChapterProps
                 {project.tagline}
               </p>
 
+              {/* Quiet Editorial Role & Deployment Status Metadata */}
+              <div
+                style={{ borderColor: project.theme.borderColor }}
+                className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-y py-2.5 font-mono text-[11px] tracking-[0.06em]"
+              >
+                <span className="font-semibold opacity-95">{project.role}</span>
+                <span aria-hidden="true" className="opacity-45">
+                  ·
+                </span>
+                <DeploymentStatusIndicator
+                  project={project}
+                  tone={project.theme.isDark ? 'dark-card' : 'light-card'}
+                />
+                {project.period && (
+                  <>
+                    <span aria-hidden="true" className="opacity-45">
+                      ·
+                    </span>
+                    <span className="opacity-75">{project.period}</span>
+                  </>
+                )}
+              </div>
+
               {project.description ? (
                 <p className="mt-5 text-sm sm:text-[15px] leading-relaxed opacity-90">
                   {project.description}
@@ -294,7 +328,7 @@ function ProjectChapter({ project, reversed, onOpenDetail }: ProjectChapterProps
               )}
             </div>
 
-            {/* Case Actions */}
+            {/* Case Actions & Verified Project Links */}
             <div
               style={{ borderColor: project.theme.borderColor }}
               className="mt-8 pt-6 border-t flex flex-wrap items-center gap-3"
@@ -317,18 +351,7 @@ function ProjectChapter({ project, reversed, onOpenDetail }: ProjectChapterProps
                 />
               </button>
 
-              {project.sourceUrl && (
-                <a
-                  href={project.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ borderColor: project.theme.borderColor }}
-                  className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-80 whitespace-nowrap shrink-0"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>Source Code</span>
-                </a>
-              )}
+              <ProjectLinkButtons project={project} />
             </div>
           </div>
         </div>
