@@ -245,114 +245,268 @@
   animation: cursorBlink 1.05s steps(1, end) infinite;
 }
 
-/* Leaflet Field Investigation Map & Evidence Marker Pulse */
-@keyframes mapMarkerPulse {
+/* Section 02 — Field Operations: Tactical Black Map (CARTO Dark Matter & Yellow Map Pins) */
+@keyframes tracePinPulse {
   0% {
-    transform: scale(0.95);
-    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.85;
   }
-  70% {
-    transform: scale(1.9);
+  75% {
+    transform: translate(-50%, -50%) scale(2.15);
     opacity: 0;
   }
   100% {
-    transform: scale(1.9);
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes traceSignalSweep {
+  0% {
+    transform: translate(-50%, -50%) scale(0.65);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.1);
     opacity: 0;
   }
 }
 
 @keyframes mapPathDash {
   to {
-    stroke-dashoffset: -36;
+    stroke-dashoffset: -26;
   }
 }
 
-.journey-marker-shell {
+@keyframes traceRouteReveal {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 52;
+  }
+  100% {
+    opacity: 0.62;
+    stroke-dashoffset: 0;
+  }
+}
+
+.trace-map-grid-overlay {
+  background-image:
+    radial-gradient(
+      ellipse 88% 82% at 50% 50%,
+      transparent 60%,
+      rgba(5, 6, 8, 0.62) 100%
+    ),
+    linear-gradient(to right, rgba(241, 238, 228, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 238, 228, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+}
+
+.journey-custom-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.trace-pin-shell {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 52px;
+  cursor: pointer;
 }
 
-.journey-marker-ring {
+.trace-pin-ground-ring {
   position: absolute;
-  inset: 3px;
+  left: 50%;
+  top: 46px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
-  border: 2px solid var(--marker-color, #F5D52A);
-  opacity: 0.65;
-  transition: transform 200ms ease, opacity 200ms ease;
+  border: 1.5px solid rgba(245, 213, 42, 0.42);
+  transform: translate(-50%, -50%) scale(0.85);
+  opacity: 0.45;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease, border-color 220ms ease;
+  pointer-events: none;
 }
 
-.journey-marker-shell.is-approximate .journey-marker-ring {
+.trace-pin-shell.is-approximate .trace-pin-ground-ring {
   border-style: dashed;
-  box-shadow: 0 0 12px var(--marker-color, #FF9E64);
 }
 
-.journey-marker-shell:hover .journey-marker-ring,
-.journey-marker-shell.is-active .journey-marker-ring {
-  animation: mapMarkerPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+.trace-pin-shell.is-active .trace-pin-ground-ring {
+  border-color: #FFD928;
+  opacity: 0.95;
+  transform: translate(-50%, -50%) scale(1.22);
+  box-shadow: 0 0 12px rgba(255, 217, 40, 0.45);
 }
 
-.journey-marker-core {
+.trace-pin-pulse {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid #FFD928;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.trace-pin-shell.is-active .trace-pin-pulse {
+  animation: tracePinPulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.trace-pin-sweep {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1.5px solid #FFD928;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.trace-pin-shell.is-sweeping .trace-pin-sweep {
+  animation: traceSignalSweep 900ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+.trace-pin-svg {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  background-color: #111315;
-  border: 2.5px solid var(--marker-color, #F5D52A);
-  color: #F1EEE4;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+  display: block;
+  transform-origin: 50% 90%;
+  opacity: 0.86;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 6px rgba(245, 213, 42, 0.28));
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease, filter 220ms ease;
 }
 
-.journey-marker-shell:hover .journey-marker-core,
-.journey-marker-shell.is-active .journey-marker-core {
-  transform: scale(1.15);
-  background-color: var(--marker-color, #F5D52A);
-  color: #111315;
+.trace-pin-body {
+  fill: #F5D52A;
+  transition: fill 200ms ease;
 }
 
-.journey-animated-path {
-  animation: mapPathDash 2.6s linear infinite;
+.trace-pin-shell:hover .trace-pin-svg {
+  opacity: 1;
+  transform: scale(1.08) translateY(-1px);
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 10px rgba(255, 217, 40, 0.55));
+}
+
+.trace-pin-shell.is-active .trace-pin-svg {
+  opacity: 1;
+  transform: scale(1.18) translateY(-2px);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(255, 217, 40, 0.72));
+}
+
+.trace-pin-shell.is-active .trace-pin-body {
+  fill: #FFD928;
+}
+
+.trace-route-path {
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(245, 213, 42, 0.45));
+}
+
+.trace-route-path.is-revealed {
+  opacity: 0.62;
+  animation:
+    traceRouteReveal 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    mapPathDash 4.2s linear 850ms infinite;
 }
 
 .leaflet-container {
-  background: #111315 !important;
+  background: #050608 !important;
   font-family: var(--font-sans) !important;
 }
 
-.leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(94%) saturate(65%);
+.trace-map-stage .leaflet-tile-pane {
+  filter: none;
+}
+
+.trace-map-stage .leaflet-tile {
+  background-color: #050608;
+}
+
+.trace-map-stage .leaflet-control-zoom {
+  border: 1px solid rgba(241, 238, 228, 0.16) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58) !important;
+  overflow: hidden;
+}
+
+.trace-map-stage .leaflet-control-zoom a {
+  background-color: rgba(5, 6, 8, 0.92) !important;
+  color: #F1EEE4 !important;
+  border-bottom-color: rgba(241, 238, 228, 0.12) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.trace-map-stage .leaflet-control-zoom a:hover {
+  background-color: #FFD928 !important;
+  color: #050608 !important;
+}
+
+.trace-map-stage .leaflet-control-scale {
+  margin-bottom: 6px !important;
+  margin-right: 10px !important;
+}
+
+.trace-map-stage .leaflet-control-scale-line {
+  background: rgba(5, 6, 8, 0.86) !important;
+  border-color: rgba(245, 213, 42, 0.5) !important;
+  border-top: none !important;
+  color: #89919B !important;
+  font-family: var(--font-mono) !important;
+  font-size: 9.5px !important;
+  letter-spacing: 0.08em !important;
+  padding: 1px 6px !important;
+  text-shadow: none !important;
+}
+
+.trace-map-tooltip {
+  background: rgba(5, 6, 8, 0.95) !important;
+  border: 1px solid rgba(255, 217, 40, 0.45) !important;
+  border-radius: 2px !important;
+  color: #F1EEE4 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.06em !important;
+  padding: 4px 8px !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65) !important;
+}
+
+.trace-map-tooltip::before {
+  border-top-color: rgba(255, 217, 40, 0.45) !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: #1B1E22 !important;
+  background: #0F1115 !important;
   color: #F1EEE4 !important;
-  border: 1px solid rgba(245, 213, 42, 0.28) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+  border: 1px solid rgba(255, 217, 40, 0.36) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72) !important;
 }
 
 .leaflet-popup-tip {
-  background: #1B1E22 !important;
+  background: #0F1115 !important;
 }
 
 .leaflet-popup-close-button {
-  color: #A4B0A0 !important;
+  color: #89919B !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(17, 19, 21, 0.86) !important;
-  color: #A4B0A0 !important;
+  background: rgba(5, 6, 8, 0.9) !important;
+  color: #89919B !important;
   font-size: 10px !important;
   padding: 2px 8px !important;
 }
@@ -392,6 +546,141 @@
   }
 }
 
+/* Scoped Forensic Lab: Document Examination Unit textures & optics (Section 07 only) */
+.lab-room-spotlight {
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 24% 8%,
+      rgba(232, 201, 42, 0.085) 0%,
+      rgba(233, 226, 212, 0.03) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 80% 54%,
+      rgba(163, 75, 61, 0.05) 0%,
+      transparent 70%
+    );
+}
+
+.lab-light-table-glow {
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 50%,
+    rgba(233, 226, 212, 0.16) 0%,
+    rgba(232, 201, 42, 0.06) 46%,
+    transparent 76%
+  );
+}
+
+.lab-paper-surface {
+  background-color: #E9E2D4;
+  background-image:
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(233, 226, 212, 0) 44%,
+      rgba(21, 22, 25, 0.055) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(21, 22, 25, 0.015) 0px,
+      rgba(21, 22, 25, 0.015) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.lab-paper-fold {
+  background: linear-gradient(
+    180deg,
+    rgba(21, 22, 25, 0.05) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(21, 22, 25, 0.03) 100%
+  );
+}
+
+.lab-handwriting {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+@keyframes labDocumentScanSweep {
+  0% {
+    top: -10%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-lab-document-scan {
+  animation: labDocumentScanSweep 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes labCategorySwap {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-lab-category-swap {
+  animation: labCategorySwap 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes labLightSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.lab-surface-sheen {
+  overflow: hidden;
+}
+
+.lab-surface-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  opacity: 0;
+}
+
+.group:hover .lab-surface-sheen::after {
+  animation: labLightSweep 1.05s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -405,11 +694,19 @@
   .animate-police-sway,
   .animate-scanner-beam,
   .animate-evidence-fade,
+  .animate-lab-document-scan,
+  .animate-lab-category-swap,
+  .group:hover .lab-surface-sheen::after,
   .animate-signal-pulse,
   .animate-signal-line,
-  .journey-marker-ring,
-  .journey-animated-path {
+  .trace-pin-pulse,
+  .trace-pin-sweep,
+  .trace-route-path.is-revealed {
     animation: none !important;
+  }
+
+  .trace-route-path {
+    opacity: 0.62 !important;
   }
 
   *,

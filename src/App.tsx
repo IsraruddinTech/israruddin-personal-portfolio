@@ -3,7 +3,6 @@ import { AboutSection } from './components/AboutSection';
 import { BackToTop } from './components/BackToTop';
 import { ContactSection } from './components/ContactSection';
 import { CustomCursor } from './components/CustomCursor';
-import { DeveloperTerminal } from './components/DeveloperTerminal';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
@@ -13,6 +12,7 @@ import { NAV_ITEMS, Navbar } from './components/Navbar';
 import { PhotoGallery } from './components/PhotoGallery';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { RestrictedIntro } from './components/RestrictedIntro';
+import { ForensicLabSection } from './components/forensic/ForensicLabSection';
 import { ScrollProgress } from './components/ScrollProgress';
 import { SkillsSection } from './components/SkillsSection';
 import { portfolioLocations } from './data/locations';
@@ -90,7 +90,7 @@ export default function App() {
         <ProjectShowcase />
         <PhotoGallery />
         <SkillsSection />
-        <DeveloperTerminal />
+        <ForensicLabSection />
         <ContactSection />
       </main>
 

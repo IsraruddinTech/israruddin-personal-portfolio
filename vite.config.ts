@@ -4,8 +4,24 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function readLocalCartoKey(rootDir: string): string | null {
+  const envLocalPath = path.resolve(rootDir, '.env.local');
+  if (!fs.existsSync(envLocalPath)) return null;
+  const content = fs.readFileSync(envLocalPath, 'utf8');
+  const match = content.match(/^\s*VITE_CARTO_BASEMAP_KEY\s*=\s*(.*)\s*$/m);
+  if (!match) return null;
+  const cleaned = match[1].trim().replace(/^['"]|['"]$/g, '').trim();
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 export default defineConfig(() => {
+  const localCartoKey = readLocalCartoKey(__dirname);
   return {
+    define: localCartoKey
+      ? {
+          'import.meta.env.VITE_CARTO_BASEMAP_KEY': JSON.stringify(localCartoKey),
+        }
+      : undefined,
     plugins: [
       react(),
       tailwindcss(),
