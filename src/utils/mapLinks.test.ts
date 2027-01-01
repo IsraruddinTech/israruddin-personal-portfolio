@@ -46,17 +46,28 @@ test('all 4 portfolioLocations have valid non-zero coordinates and Alamanda Towe
   const smk = portfolioLocations.find((l) => l.id === 'smk-letris')!;
   assert.equal(smk.latitude, -6.345418030945);
   assert.equal(smk.longitude, 106.716058328748);
+  assert.equal(smk.accuracyBadge, 'VERIFIED COORDINATE');
 
   const uin = portfolioLocations.find((l) => l.id === 'uin-jakarta')!;
   assert.equal(uin.latitude, -6.306785);
   assert.equal(uin.longitude, 106.756075);
   assert.equal(uin.isCurrent, true);
+  assert.equal(uin.accuracyBadge, 'VERIFIED COORDINATE');
+
+  const apotek = portfolioLocations.find((l) => l.id === 'apotek-parakan')!;
+  assert.equal(apotek.latitude, -6.3409271);
+  assert.equal(apotek.longitude, 106.710356);
+  assert.equal(apotek.accuracy, 'approximate');
+  assert.equal(apotek.accuracyBadge, 'APPROXIMATE LOCATION');
+  assert.ok(apotek.accuracyNote.includes('Jl. Parakan'));
+  assert.ok(apotek.accuracyNote.includes('101e'));
 
   const internship = portfolioLocations.find((l) => l.id === 'digital-hasanah-alamanda')!;
   assert.ok(internship);
   assert.equal(internship.latitude, -6.2909);
   assert.equal(internship.longitude, 106.8039);
   assert.equal(internship.accuracy, 'verified');
+  assert.equal(internship.accuracyBadge, 'VERIFIED BUILDING');
   assert.ok(internship.address.includes('Alamanda Tower Lantai 2 Unit H1'));
   assert.ok(internship.address.includes('Jakarta Selatan'));
   assert.ok(internship.companyMeta);

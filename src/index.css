@@ -284,7 +284,7 @@
     stroke-dashoffset: 52;
   }
   100% {
-    opacity: 0.62;
+    opacity: 0.82;
     stroke-dashoffset: 0;
   }
 }
@@ -371,8 +371,34 @@
   pointer-events: none;
 }
 
-.trace-pin-shell.is-sweeping .trace-pin-sweep {
+.trace-pin-shell.is-sweeping .trace-pin-sweep,
+.trace-pin-shell.is-complete-pulse .trace-pin-sweep {
   animation: traceSignalSweep 900ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+/* Choreographed one-time map entry reveal */
+.trace-map-stage .trace-pin-shell {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.88);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--pin-delay, 180ms),
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1) var(--pin-delay, 180ms);
+}
+
+.trace-map-stage.is-entered .trace-pin-shell {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.trace-map-stage .trace-entry-control,
+.trace-map-stage .leaflet-control-scale {
+  opacity: 0;
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1) 240ms;
+}
+
+.trace-map-stage.is-entered .trace-entry-control,
+.trace-map-stage.is-entered .leaflet-control-scale {
+  opacity: 1;
 }
 
 .trace-pin-svg {
@@ -396,6 +422,12 @@
   filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 10px rgba(255, 217, 40, 0.55));
 }
 
+.trace-pin-shell:hover .trace-pin-ground-ring {
+  opacity: 0.88;
+  border-color: #FFD928;
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
 .trace-pin-shell.is-active .trace-pin-svg {
   opacity: 1;
   transform: scale(1.18) translateY(-2px);
@@ -406,16 +438,274 @@
   fill: #FFD928;
 }
 
+.trace-pin-shell.is-muted-filter .trace-pin-svg {
+  opacity: 0.34;
+  transform: scale(0.9);
+  filter: saturate(0.32) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+}
+
+.trace-pin-shell.is-muted-filter:hover .trace-pin-svg {
+  opacity: 0.78;
+  transform: scale(1.02) translateY(-1px);
+  filter: saturate(0.85) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
+}
+
+.trace-pin-shell.is-muted-filter .trace-pin-pulse {
+  opacity: 0 !important;
+}
+
 .trace-route-path {
   opacity: 0;
-  filter: drop-shadow(0 0 4px rgba(245, 213, 42, 0.45));
+  filter: drop-shadow(0 0 5px rgba(245, 213, 42, 0.56));
+  transition: stroke-width 180ms ease, opacity 220ms ease;
 }
 
 .trace-route-path.is-revealed {
-  opacity: 0.62;
+  opacity: 0.82;
   animation:
     traceRouteReveal 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
     mapPathDash 4.2s linear 850ms infinite;
+}
+
+.patrol-route-traced {
+  filter: drop-shadow(0 0 6px rgba(255, 217, 40, 0.65));
+}
+
+.patrol-route-remaining {
+  animation: mapPathDash 2.6s linear infinite !important;
+}
+
+/* Custom Top-Down Police Patrol Vehicle & Restrained Alternating Red-Blue Lightbar */
+@keyframes patrolLightRed {
+  0%, 45% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.95));
+  }
+  50%, 100% {
+    opacity: 0.24;
+    filter: none;
+  }
+}
+
+@keyframes patrolLightBlue {
+  0%, 45% {
+    opacity: 0.24;
+    filter: none;
+  }
+  50%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.95));
+  }
+}
+
+@keyframes patrolHaloRed {
+  0%, 45% {
+    opacity: 0.52;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  50%, 100% {
+    opacity: 0.04;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+}
+
+@keyframes patrolHaloBlue {
+  0%, 45% {
+    opacity: 0.04;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  50%, 100% {
+    opacity: 0.52;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+.patrol-vehicle-div-icon {
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none !important;
+}
+
+.patrol-vehicle-shell {
+  position: relative;
+  width: 36px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.patrol-vehicle-rotator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.patrol-vehicle-svg {
+  display: block;
+  width: 30px;
+  height: 54px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
+}
+
+@media (max-width: 1023px) {
+  .patrol-vehicle-svg {
+    width: 26px;
+    height: 46px;
+  }
+}
+
+@media (max-width: 639px) {
+  .patrol-vehicle-svg {
+    width: 22px;
+    height: 40px;
+  }
+}
+
+.patrol-headlight-cone {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.patrol-vehicle-shell.is-siren-active .patrol-headlight-cone {
+  opacity: 0.9;
+}
+
+.patrol-light-halo {
+  position: absolute;
+  top: 49%;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.patrol-light-halo-red {
+  left: 34%;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.65) 0%, rgba(239, 68, 68, 0) 70%);
+}
+
+.patrol-light-halo-blue {
+  left: 66%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.65) 0%, rgba(59, 130, 246, 0) 70%);
+}
+
+.patrol-led-red,
+.patrol-led-blue {
+  opacity: 0.42;
+}
+
+@keyframes patrolVehicleSpawn {
+  0% {
+    opacity: 0;
+    transform: scale(0.74);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.patrol-vehicle-shell.is-spawning .patrol-vehicle-svg {
+  animation: patrolVehicleSpawn 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.patrol-vehicle-shell.is-idle-parked .patrol-led-red,
+.patrol-vehicle-shell.is-idle-parked .patrol-led-blue {
+  opacity: 0.38;
+  transition: opacity 260ms ease;
+}
+
+.patrol-vehicle-shell.is-siren-active .patrol-led-red {
+  animation: patrolLightRed 620ms ease-in-out infinite;
+}
+
+.patrol-vehicle-shell.is-siren-active .patrol-led-blue {
+  animation: patrolLightBlue 620ms ease-in-out infinite;
+}
+
+.patrol-vehicle-shell.is-siren-active .patrol-light-halo-red {
+  animation: patrolHaloRed 620ms ease-in-out infinite;
+}
+
+.patrol-vehicle-shell.is-siren-active .patrol-light-halo-blue {
+  animation: patrolHaloBlue 620ms ease-in-out infinite;
+}
+
+.patrol-beacon-trail-seg {
+  filter: drop-shadow(0 0 4px rgba(245, 213, 42, 0.42));
+}
+
+@keyframes targetLockAcquire {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.75) rotate(12deg);
+  }
+  28% {
+    opacity: 0.96;
+    transform: translate3d(-50%, -50%, 0) scale(0.94) rotate(0deg);
+  }
+  72% {
+    opacity: 0.82;
+    transform: translate3d(-50%, -50%, 0) scale(1.02) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.12) rotate(0deg);
+  }
+}
+
+.trace-target-lock {
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(1.4);
+  will-change: transform, opacity;
+}
+
+.trace-target-lock.is-locking {
+  animation: targetLockAcquire 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dispatchLineReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.dispatch-log-line {
+  animation: dispatchLineReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes visitedStampPress {
+  0% {
+    opacity: 0;
+    transform: scale(1.28) rotate(-4deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.trace-visited-stamp.is-newly-stamped {
+  animation: visitedStampPress 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.trace-spider-leg {
+  filter: drop-shadow(0 0 3px rgba(245, 213, 42, 0.4));
 }
 
 .leaflet-container {
@@ -425,33 +715,48 @@
 
 .trace-map-stage .leaflet-tile-pane {
   filter: none;
+  opacity: 0.16;
+  transition: opacity 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.trace-map-stage.is-entered .leaflet-tile-pane {
+  opacity: 0.87;
 }
 
 .trace-map-stage .leaflet-tile {
   background-color: #050608;
 }
 
+.atlas-notched-label {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
 .trace-map-stage .leaflet-control-zoom {
-  border: 1px solid rgba(241, 238, 228, 0.16) !important;
-  border-radius: 0 !important;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58) !important;
-  overflow: hidden;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: transparent !important;
 }
 
 .trace-map-stage .leaflet-control-zoom a {
-  background-color: rgba(5, 6, 8, 0.92) !important;
+  background-color: rgba(5, 6, 8, 0.86) !important;
   color: #F1EEE4 !important;
-  border-bottom-color: rgba(241, 238, 228, 0.12) !important;
+  border: 1px solid rgba(241, 238, 228, 0.2) !important;
+  border-radius: 9999px !important;
   width: 34px !important;
   height: 34px !important;
-  line-height: 32px !important;
+  line-height: 31px !important;
   font-family: var(--font-mono) !important;
   font-weight: 700 !important;
-  transition: background-color 160ms ease, color 160ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55) !important;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .trace-map-stage .leaflet-control-zoom a:hover {
   background-color: #FFD928 !important;
+  border-color: #FFD928 !important;
   color: #050608 !important;
 }
 
@@ -701,12 +1006,32 @@
   .animate-signal-line,
   .trace-pin-pulse,
   .trace-pin-sweep,
-  .trace-route-path.is-revealed {
+  .trace-route-path.is-revealed,
+  .patrol-route-remaining,
+  .patrol-led-red,
+  .patrol-led-blue,
+  .patrol-light-halo-red,
+  .patrol-light-halo-blue,
+  .patrol-vehicle-shell.is-spawning .patrol-vehicle-svg,
+  .trace-target-lock.is-locking,
+  .dispatch-log-line,
+  .trace-visited-stamp.is-newly-stamped {
     animation: none !important;
   }
 
   .trace-route-path {
-    opacity: 0.62 !important;
+    opacity: 0.82 !important;
+  }
+
+  .trace-map-stage .leaflet-tile-pane {
+    opacity: 0.87 !important;
+  }
+
+  .trace-map-stage .trace-pin-shell,
+  .trace-map-stage .trace-entry-control,
+  .trace-map-stage .leaflet-control-scale {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   *,

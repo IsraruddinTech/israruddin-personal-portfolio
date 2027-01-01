@@ -215,3 +215,171 @@ export function buildYellowMapPinHtml(
   `.trim();
 }
 
+export interface SpiderfyPointInput {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface SpiderfyPointResult {
+  id: string;
+  anchorX: number;
+  anchorY: number;
+  displayX: number;
+  displayY: number;
+  offsetX: number;
+  offsetY: number;
+  isSpiderfied: boolean;
+  clusterSize: number;
+}
+
+export interface SpiderfyOptions {
+  /** Pixel distance below which two markers are treated as overlapping. */
+  collisionThresholdPx?: number;
+  /** Minimum radial distance from cluster centroid when fanned out. */
+  spiderRadiusPx?: number;
+}
+
+/**
+ * Computes screen-space spiderfy offsets for markers that visually collide at
+ * lower map zoom levels while keeping every marker's underlying geographic
+ * coordinate untouched. When markers are farther apart than `collisionThresholdPx`
+ * (e.g. when zoomed in), returns exact zero offset (`isSpiderfied: false`).
+ */
+export function computeSpiderfyLayout(
+  points: SpiderfyPointInput[],
+  options: SpiderfyOptions = {}
+): Map<string, SpiderfyPointResult> {
+  const threshold = options.collisionThresholdPx ?? 56;
+  const baseRadius = options.spiderRadiusPx ?? 36;
+  const results = new Map<string, SpiderfyPointResult>();
+
+  if (points.length === 0) {
+    return results;
+  }
+
+  // Build connected components for markers within collisionThresholdPx
+  const visited = new Set<number>();
+  const clusters: number[][] = [];
+
+  for (let i = 0; i < points.length; i += 1) {
+    if (visited.has(i)) continue;
+    const queue = [i];
+    visited.add(i);
+    const component: number[] = [];
+
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      component.push(current);
+      const a = points[current];
+      for (let j = 0; j < points.length; j += 1) {
+        if (visited.has(j)) continue;
+        const b = points[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < threshold) {
+          visited.add(j);
+          queue.push(j);
+        }
+      }
+    }
+
+    clusters.push(component);
+  }
+
+  for (const indices of clusters) {
+    if (indices.length === 1) {
+      const pt = points[indices[0]];
+      results.set(pt.id, {
+        id: pt.id,
+        anchorX: pt.x,
+        anchorY: pt.y,
+        displayX: pt.x,
+        displayY: pt.y,
+        offsetX: 0,
+        offsetY: 0,
+        isSpiderfied: false,
+        clusterSize: 1,
+      });
+      continue;
+    }
+
+    // Compute cluster centroid in pixel coordinates
+    const cx =
+      indices.reduce((sum, idx) => sum + points[idx].x, 0) / indices.length;
+    const cy =
+      indices.reduce((sum, idx) => sum + points[idx].y, 0) / indices.length;
+
+    if (indices.length === 2) {
+      // Preserve natural geographic orientation between the two colliding sites
+      const p0 = points[indices[0]];
+      const p1 = points[indices[1]];
+      let dx = p0.x - p1.x;
+      let dy = p0.y - p1.y;
+      let dist = Math.hypot(dx, dy);
+
+      if (dist < 0.001) {
+        // Identical pixel coordinates: fan horizontally
+        dx = 1;
+        dy = 0;
+        dist = 1;
+      }
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const radius = Math.max(baseRadius, threshold * 0.64);
+
+      const d0x = cx + ux * radius;
+      const d0y = cy + uy * radius;
+      const d1x = cx - ux * radius;
+      const d1y = cy - uy * radius;
+
+      results.set(p0.id, {
+        id: p0.id,
+        anchorX: p0.x,
+        anchorY: p0.y,
+        displayX: d0x,
+        displayY: d0y,
+        offsetX: d0x - p0.x,
+        offsetY: d0y - p0.y,
+        isSpiderfied: true,
+        clusterSize: 2,
+      });
+      results.set(p1.id, {
+        id: p1.id,
+        anchorX: p1.x,
+        anchorY: p1.y,
+        displayX: d1x,
+        displayY: d1y,
+        offsetX: d1x - p1.x,
+        offsetY: d1y - p1.y,
+        isSpiderfied: true,
+        clusterSize: 2,
+      });
+    } else {
+      // Distribute 3+ colliding points evenly around the centroid
+      const radius = Math.max(baseRadius, indices.length * 13);
+      const step = (Math.PI * 2) / indices.length;
+      indices.forEach((idx, pos) => {
+        const pt = points[idx];
+        const angle = -Math.PI / 2 + pos * step;
+        const dx = cx + Math.cos(angle) * radius;
+        const dy = cy + Math.sin(angle) * radius;
+        results.set(pt.id, {
+          id: pt.id,
+          anchorX: pt.x,
+          anchorY: pt.y,
+          displayX: dx,
+          displayY: dy,
+          offsetX: dx - pt.x,
+          offsetY: dy - pt.y,
+          isSpiderfied: true,
+          clusterSize: indices.length,
+        });
+      });
+    }
+  }
+
+  return results;
+}
+
+

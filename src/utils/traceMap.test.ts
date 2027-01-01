@@ -7,6 +7,7 @@ import {
   buildYellowMapPinHtml,
   CARTO_DARK_MATTER_ATTRIBUTION,
   computeBridgeAnchorY,
+  computeSpiderfyLayout,
   getSiteClassification,
   resolveCartoBasemapKey,
   resolveSelectedLocation,
@@ -97,4 +98,56 @@ test('buildYellowMapPinHtml renders consistent yellow SVG map pin silhouettes fo
     assert.equal(html.includes('is-active'), loc.id === 'smk-letris');
   }
 });
+
+test('computeSpiderfyLayout fans colliding Site 01 & Site 03 apart at low zoom and restores exact positions when zoomed in', () => {
+  // Approximate projected pixel coordinates at zoom 12 (~21px apart between 01 and 03)
+  const zoom12 = computeSpiderfyLayout(
+    [
+      { id: 'smk-letris', x: 116.6, y: 213.1 },
+      { id: 'uin-jakarta', x: 233.2, y: 100.6 },
+      { id: 'apotek-parakan', x: 100.0, y: 200.0 },
+      { id: 'digital-hasanah-alamanda', x: 372.5, y: 54.3 },
+    ],
+    { collisionThresholdPx: 56, spiderRadiusPx: 36 }
+  );
+
+  const p01Low = zoom12.get('smk-letris')!;
+  const p03Low = zoom12.get('apotek-parakan')!;
+  const p02Low = zoom12.get('uin-jakarta')!;
+  const p04Low = zoom12.get('digital-hasanah-alamanda')!;
+
+  assert.equal(p01Low.isSpiderfied, true);
+  assert.equal(p03Low.isSpiderfied, true);
+  assert.equal(p02Low.isSpiderfied, false);
+  assert.equal(p04Low.isSpiderfied, false);
+
+  // Separated far enough for clear independent clicking (>= 70px)
+  const separatedDist = Math.hypot(
+    p01Low.displayX - p03Low.displayX,
+    p01Low.displayY - p03Low.displayY
+  );
+  assert.ok(separatedDist >= 70, `expected >= 70px separation, got ${separatedDist}`);
+  // Natural orientation preserved (Site 03 remains NW of Site 01)
+  assert.ok(p03Low.displayX < p01Low.displayX);
+  assert.ok(p03Low.displayY < p01Low.displayY);
+
+  // At zoom 14 (~85px apart between 01 and 03), both snap cleanly to exact original coordinates
+  const zoom14 = computeSpiderfyLayout(
+    [
+      { id: 'smk-letris', x: 166.4, y: 252.4 },
+      { id: 'uin-jakarta', x: 632.8, y: 0 },
+      { id: 'apotek-parakan', x: 100.0, y: 200.0 },
+      { id: 'digital-hasanah-alamanda', x: 1190.0, y: -200.0 },
+    ],
+    { collisionThresholdPx: 56, spiderRadiusPx: 36 }
+  );
+
+  assert.equal(zoom14.get('smk-letris')?.isSpiderfied, false);
+  assert.equal(zoom14.get('smk-letris')?.offsetX, 0);
+  assert.equal(zoom14.get('smk-letris')?.offsetY, 0);
+  assert.equal(zoom14.get('apotek-parakan')?.isSpiderfied, false);
+  assert.equal(zoom14.get('apotek-parakan')?.offsetX, 0);
+  assert.equal(zoom14.get('apotek-parakan')?.offsetY, 0);
+});
+
 

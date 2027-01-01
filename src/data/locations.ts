@@ -129,7 +129,7 @@ export const portfolioLocations: PortfolioLocation[] = [
     description:
       'Pengalaman saya dalam mendukung kebutuhan IT dan operasional, sekaligus memahami bagaimana teknologi membantu aktivitas bisnis sehari-hari.',
     accuracy: 'approximate',
-    accuracyBadge: 'STREET-LEVEL GEOCODED',
+    accuracyBadge: 'APPROXIMATE LOCATION',
     accuracyNote:
       'Titik geocoding OpenStreetMap pada ruas Jl. Parakan, Pondok Benda, Pamulang. Buka Google Maps untuk titik ruko No. 101e yang paling presisi.',
     displayLabel: 'WORK EXPERIENCE',
